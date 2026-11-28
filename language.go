@@ -45,7 +45,8 @@ var releaseLanguageTokens = func() map[string]releaseLanguageToken {
 		{language.Chinese, "chinese", "chi zho zh"},
 		{language.SimplifiedChinese, "", "chs"},
 		{language.TraditionalChinese, "", "cht"},
-		{language.Hindi, "hindi", "hin hi"},
+		// HI marks hearing-impaired subtitles (YIFY+HI), not Hindi.
+		{language.Hindi, "hindi", "hin"},
 		{language.Turkish, "turkish", "tur"},
 		{language.Dutch, "dutch", "dut nld"},
 		{language.Swedish, "swedish", "swe"},
