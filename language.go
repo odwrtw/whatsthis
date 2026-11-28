@@ -8,9 +8,11 @@ import (
 
 // releaseLanguageToken keeps recognition context separate from language identity.
 // Full names can be title words; codes and affixed release markers are stronger.
+// Subtitle markers (VOSTFR, SweSub, ESubs) name a subtitle language.
 type releaseLanguageToken struct {
 	tag      language.Tag
 	fullName bool
+	subtitle bool
 }
 
 func (l releaseLanguageToken) valid() bool {
@@ -27,12 +29,14 @@ var releaseLanguageTokens = func() map[string]releaseLanguageToken {
 		name    string
 		aliases string
 	}{
-		{language.English, "english", "eng en esubs"},
+		{language.English, "english", "eng en"},
 		{language.Italian, "italian", "ita it"},
 		{language.Russian, "russian", "rus ru"},
 		{language.Ukrainian, "ukrainian", "ukr uk"},
 		{language.German, "german", "ger deu de"},
-		{language.French, "french", "fre fra fr"},
+		// French version markers: VF/VFF/VFI/VFQ dubs, VF2 (two French dubs) and
+		// VOQ (original Quebec audio). VOF is also a Latin-American tag.
+		{language.French, "french", "fre fra fr vf vff vfi vfq vf2 voq"},
 		{language.Spanish, "spanish", "spa es"},
 		{language.Portuguese, "portuguese", "por pt"},
 		{language.Polish, "polish", "pol pl"},
@@ -74,6 +78,7 @@ var releaseLanguageTokens = func() map[string]releaseLanguageToken {
 			tokens[alias] = releaseLanguageToken{tag: entry.tag}
 		}
 	}
+	tokens["esubs"] = releaseLanguageToken{tag: language.English, subtitle: true}
 	return tokens
 }()
 
@@ -87,29 +92,89 @@ func lookupReleaseLanguage(token string) releaseLanguageToken {
 	for _, prefix := range []string{"vost", "true"} {
 		if rest, ok := strings.CutPrefix(token, prefix); ok {
 			if lang, ok := releaseLanguageTokens[rest]; ok {
-				return releaseLanguageToken{tag: lang.tag}
+				return releaseLanguageToken{tag: lang.tag, subtitle: prefix == "vost"}
 			}
 		}
 	}
 	for _, suffix := range []string{"subtitles", "subtitle", "subs", "sub", "audio"} {
 		if rest, ok := strings.CutSuffix(token, suffix); ok {
 			if lang, ok := releaseLanguageTokens[rest]; ok {
-				return releaseLanguageToken{tag: lang.tag}
+				return releaseLanguageToken{tag: lang.tag, subtitle: suffix != "audio"}
 			}
 		}
 	}
 	return releaseLanguageToken{}
 }
 
-// extractLanguages identifies generic multilingual markers and explicit
-// audio or subtitle language tags from the metadata region.
-func extractLanguages(meta string) ([]language.Tag, bool) {
-	meta = normalizeSubtitleAliases(meta)
-	var languages []language.Tag
-	seen := make(map[language.Tag]bool)
-	multilingual := false
+// isSubtitleWord reports a standalone subtitle marker, as in Eng.Sub.
+func isSubtitleWord(lower string) bool {
+	switch lower {
+	case "sub", "subs", "subtitle", "subtitles":
+		return true
+	}
+	return false
+}
 
-	tokens := strings.FieldsFunc(meta, isMetaSep)
+// splitMetaGroups splits like strings.FieldsFunc(meta, isMetaSep) and numbers
+// each token's tag group. Groups break at brackets, a free-standing dash
+// (ENG.-.sub.FR) and runs of spaces, which is where callers leave stripped
+// brackets ([JPN][Sub ITA] arrives as "JPN  Sub ITA").
+func splitMetaGroups(meta string) (tokens []string, groups []int) {
+	group, start, sepStart := 0, -1, 0
+	for i, r := range meta {
+		if isMetaSep(r) {
+			if start >= 0 {
+				tokens, groups = append(tokens, meta[start:i]), append(groups, group)
+				start, sepStart = -1, i
+			}
+			continue
+		}
+		if start < 0 {
+			if sep := meta[sepStart:i]; strings.ContainsAny(sep, "[]()") ||
+				len(sep) > 1 && (strings.Contains(sep, "-") || strings.Count(sep, " ") > 1) {
+				group++
+			}
+			start = i
+		}
+	}
+	if start >= 0 {
+		tokens, groups = append(tokens, meta[start:]), append(groups, group)
+	}
+	return tokens, groups
+}
+
+// markSubtitleWords reports which language tokens a standalone subtitle word
+// applies to within its tag group: the following run of languages
+// (ENG.-.sub.FR, Sub.Ita.Eng, ITA.ENG.Sub.ITA), otherwise the preceding
+// language (Eng.Sub, ENG.FR.Sub).
+func markSubtitleWords(tokens []string, groups []int, langs []releaseLanguageToken) []bool {
+	subtitle := make([]bool, len(tokens))
+	for j, token := range tokens {
+		if !isSubtitleWord(strings.ToLower(token)) {
+			continue
+		}
+		k := j + 1
+		for ; k < len(tokens) && groups[k] == groups[j] && langs[k].valid(); k++ {
+			subtitle[k] = true
+		}
+		if k == j+1 && j > 0 && groups[j-1] == groups[j] && langs[j-1].valid() {
+			subtitle[j-1] = true
+		}
+	}
+	return subtitle
+}
+
+// extractLanguages identifies generic multilingual markers and explicit
+// language tags from the metadata region. Tags marked as subtitles (VOSTFR,
+// SweSub, Eng.Sub) are returned separately from the other language tags.
+func extractLanguages(meta string) (languages, subtitles []language.Tag, multilingual bool) {
+	meta = normalizeSubtitleAliases(meta)
+	seenLanguage := make(map[language.Tag]bool)
+	seenSubtitle := make(map[language.Tag]bool)
+	distinct := make(map[language.Tag]bool)
+
+	tokens, groups := splitMetaGroups(meta)
+	langs := make([]releaseLanguageToken, len(tokens))
 	for i, token := range tokens {
 		lower := strings.ToLower(token)
 		upper := token == strings.ToUpper(token)
@@ -129,11 +194,27 @@ func extractLanguages(meta string) ([]language.Tag, bool) {
 		if len(lower) == 2 && !upper || lang.fullName && !upper && !metadataNeighbor {
 			continue
 		}
-		if lang.valid() && !seen[lang.tag] {
+		langs[i] = lang
+	}
+
+	subtitleWord := markSubtitleWords(tokens, groups, langs)
+	for i, lang := range langs {
+		if !lang.valid() {
+			continue
+		}
+		distinct[lang.tag] = true
+		if lang.subtitle || subtitleWord[i] {
+			if !seenSubtitle[lang.tag] {
+				subtitles = append(subtitles, lang.tag)
+				seenSubtitle[lang.tag] = true
+			}
+			continue
+		}
+		if !seenLanguage[lang.tag] {
 			languages = append(languages, lang.tag)
-			seen[lang.tag] = true
+			seenLanguage[lang.tag] = true
 		}
 	}
 
-	return languages, multilingual || len(languages) > 1
+	return languages, subtitles, multilingual || len(distinct) > 1
 }

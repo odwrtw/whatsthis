@@ -12,29 +12,48 @@ func TestCombinedLanguageMetadata(t *testing.T) {
 	for _, test := range []struct {
 		metadata     string
 		languages    []language.Tag
+		subtitles    []language.Tag
 		multilingual bool
 	}{
-		{"FRENCH", []language.Tag{language.French}, false},
-		{"TRUEFRENCH.FRE.fra.French", []language.Tag{language.French}, false},
-		{"GERMAN.DL", []language.Tag{language.German}, true},
-		{"FR.EN.eng", []language.Tag{language.French, language.English}, true},
-		{"ENG+JPN", []language.Tag{language.English, language.Japanese}, true},
-		{"ENG&GER", []language.Tag{language.English, language.German}, true},
-		{"Hindi.Japanese.ENG", []language.Tag{language.Hindi, language.Japanese, language.English}, true},
-		{"VOSTFR.SweSub", []language.Tag{language.French, language.Swedish}, true},
-		{"Eng.Sub", []language.Tag{language.English}, false},
-		{"GER.deu.German", []language.Tag{language.German}, false},
-		{"CHI.zho.Chinese", []language.Tag{language.Chinese}, false},
-		{"CHS.CHSSub", []language.Tag{language.SimplifiedChinese}, false},
-		{"CHT.CHTSub", []language.Tag{language.TraditionalChinese}, false},
-		{"CHS.CHT", []language.Tag{language.SimplifiedChinese, language.TraditionalChinese}, true},
-		{"Dual-Audio", nil, true},
-		{"DUAL", nil, true},
-		{"Multi-Subs", nil, true},
-		{"Multiple.Subtitle", nil, true},
-		{"WEB-DL", nil, false},
-		{"WEB-DLRip", nil, false},
-		{"WEB-DL.DL", nil, true},
+		{"FRENCH", []language.Tag{language.French}, nil, false},
+		{"TRUEFRENCH.FRE.fra.French", []language.Tag{language.French}, nil, false},
+		{"VF", []language.Tag{language.French}, nil, false},
+		{"VFF", []language.Tag{language.French}, nil, false},
+		{"VFI", []language.Tag{language.French}, nil, false},
+		{"VFQ", []language.Tag{language.French}, nil, false},
+		{"VF2", []language.Tag{language.French}, nil, false},
+		{"VOQ", []language.Tag{language.French}, nil, false},
+		{"MULTi.VF2", []language.Tag{language.French}, nil, true},
+		{"GERMAN.DL", []language.Tag{language.German}, nil, true},
+		{"FR.EN.eng", []language.Tag{language.French, language.English}, nil, true},
+		{"ENG+JPN", []language.Tag{language.English, language.Japanese}, nil, true},
+		{"ENG&GER", []language.Tag{language.English, language.German}, nil, true},
+		{"Hindi.Japanese.ENG", []language.Tag{language.Hindi, language.Japanese, language.English}, nil, true},
+		{"VOSTFR", nil, []language.Tag{language.French}, false},
+		{"VOSTFR.SweSub", nil, []language.Tag{language.French, language.Swedish}, true},
+		{"MULTi.TRUEFRENCH.VOSTFR", []language.Tag{language.French}, []language.Tag{language.French}, true},
+		{"VFF.VOSTFR", []language.Tag{language.French}, []language.Tag{language.French}, false},
+		{"ENGSUB", nil, []language.Tag{language.English}, false},
+		{"FRENCHAUDIO", []language.Tag{language.French}, nil, false},
+		{"Eng.Sub", nil, []language.Tag{language.English}, false},
+		{"ENG.-.sub.FR", []language.Tag{language.English}, []language.Tag{language.French}, true},
+		{"ENG.-.FR.Sub", []language.Tag{language.English}, []language.Tag{language.French}, true},
+		{"ENG.FR-SUBS", []language.Tag{language.English}, []language.Tag{language.French}, true},
+		{"Sub.ITA.ENG", nil, []language.Tag{language.Italian, language.English}, true},
+		{"ITA.ENG.Sub.ITA", []language.Tag{language.Italian, language.English}, []language.Tag{language.Italian}, true},
+		{"ITA.Subs.ENG.ITA", []language.Tag{language.Italian}, []language.Tag{language.English, language.Italian}, true},
+		{"GER.deu.German", []language.Tag{language.German}, nil, false},
+		{"CHI.zho.Chinese", []language.Tag{language.Chinese}, nil, false},
+		{"CHS.CHSSub", []language.Tag{language.SimplifiedChinese}, []language.Tag{language.SimplifiedChinese}, false},
+		{"CHT.CHTSub", []language.Tag{language.TraditionalChinese}, []language.Tag{language.TraditionalChinese}, false},
+		{"CHS.CHT", []language.Tag{language.SimplifiedChinese, language.TraditionalChinese}, nil, true},
+		{"Dual-Audio", nil, nil, true},
+		{"DUAL", nil, nil, true},
+		{"Multi-Subs", nil, nil, true},
+		{"Multiple.Subtitle", nil, nil, true},
+		{"WEB-DL", nil, nil, false},
+		{"WEB-DLRip", nil, nil, false},
+		{"WEB-DL.DL", nil, nil, true},
 	} {
 		for _, media := range []struct {
 			prefix string
@@ -47,7 +66,7 @@ func TestCombinedLanguageMetadata(t *testing.T) {
 		} {
 			input := media.prefix + test.metadata + ".1080p.x264.AAC-GROUP"
 			want := media.want
-			want.Languages, want.Multilingual = test.languages, test.multilingual
+			want.Languages, want.SubtitleLanguages, want.Multilingual = test.languages, test.subtitles, test.multilingual
 			want.ScreenSize, want.VideoCodec, want.AudioCodec, want.ReleaseGroup = "1080p", "H.264", "AAC", "GROUP"
 			parsers := map[string]func(string) Info{"File": File}
 			if want.Type == Movie || want.Type == Episode {
@@ -73,7 +92,7 @@ func TestLeadingLanguageTags(t *testing.T) {
 	}{
 		{
 			"[Eng Sub] [GROUP] Example.S02E03.[JPN].1080p.x264-GROUP.mkv",
-			Info{Type: Episode, Title: "Example", Season: 2, Episode: 3, Languages: []language.Tag{language.English, language.Japanese}, Multilingual: true,
+			Info{Type: Episode, Title: "Example", Season: 2, Episode: 3, Languages: []language.Tag{language.Japanese}, SubtitleLanguages: []language.Tag{language.English}, Multilingual: true,
 				ScreenSize: "1080p", VideoCodec: "H.264", ReleaseGroup: "GROUP", Container: "mkv", MimeType: "video/x-matroska"},
 		},
 		{
@@ -100,6 +119,11 @@ func TestLeadingLanguageTags(t *testing.T) {
 			Info{Type: ShowSeason, Title: "Example", Season: 2, Languages: []language.Tag{language.English, language.German}, Multilingual: true,
 				ScreenSize: "1080p", VideoCodec: "H.264", ReleaseGroup: "GROUP"},
 		},
+		{
+			"[JPN] [Sub ITA] Example - 01 [1080p].mkv",
+			Info{Type: Episode, Title: "Example", Episode: 1, Languages: []language.Tag{language.Japanese}, SubtitleLanguages: []language.Tag{language.Italian}, Multilingual: true,
+				ScreenSize: "1080p", Container: "mkv", MimeType: "video/x-matroska"},
+		},
 	} {
 		t.Run(test.input, func(t *testing.T) {
 			if got := File(test.input); !reflect.DeepEqual(got, test.want) {
@@ -119,6 +143,7 @@ func TestLanguageWordsRemainInTitles(t *testing.T) {
 		"The.Audio.Story.1080p.x264-GROUP.mkv":     "The Audio Story",
 		"Multiple.Choices.1080p.x264-GROUP.mkv":    "Multiple Choices",
 		"Audio.1080p.x264-GROUP.mkv":               "Audio",
+		"Vf.Story.1080p.x264-GROUP.mkv":            "Vf Story",
 	} {
 		t.Run(input, func(t *testing.T) {
 			want := Info{Type: Movie, Title: title, ScreenSize: "1080p", VideoCodec: "H.264", ReleaseGroup: "GROUP", Container: "mkv", MimeType: "video/x-matroska"}
@@ -159,9 +184,9 @@ func TestEpisodeTitlesAreNotLanguages(t *testing.T) {
 }
 
 func TestLanguageTokenBoundaries(t *testing.T) {
-	languages, multilingual := extractLanguages("Englishman.Multiverse.MultipleChoice.Duality.ADL.Frenchman")
-	if languages != nil || multilingual {
-		t.Fatalf("matched part of a word: %v, %t", languages, multilingual)
+	languages, subtitles, multilingual := extractLanguages("Englishman.Multiverse.MultipleChoice.Duality.ADL.Frenchman")
+	if languages != nil || subtitles != nil || multilingual {
+		t.Fatalf("matched part of a word: %v, %v, %t", languages, subtitles, multilingual)
 	}
 }
 

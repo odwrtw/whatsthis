@@ -32492,7 +32492,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "Xvid",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -32512,7 +32512,7 @@
       "release_group": "",
       "audio_codec": "",
       "video_codec": "H.264",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -33000,7 +33000,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "Xvid",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -33020,7 +33020,7 @@
       "release_group": "GROUP",
       "audio_codec": "Dolby Digital",
       "video_codec": "Xvid",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -33703,6 +33703,71 @@
       "multilingual": true,
       "container": "",
       "mimetype": ""
+    }
+  },
+  {
+    "filename": "Example.Film.2020.MULTi.VF2.2160p.WEB.H265-GROUP.mkv",
+    "expected": {
+      "type": "movie",
+      "title": "Example Film",
+      "episode": 0,
+      "season": 0,
+      "year": 2020,
+      "screen_size": "2160p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "H.265",
+      "languages": [
+        "fr"
+      ],
+      "multilingual": true,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
+    }
+  },
+  {
+    "filename": "Example.Film.2011.VFQ.1080p.WEB.H264-GROUP.mkv",
+    "expected": {
+      "type": "movie",
+      "title": "Example Film",
+      "episode": 0,
+      "season": 0,
+      "year": 2011,
+      "screen_size": "1080p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "H.264",
+      "languages": [
+        "fr"
+      ],
+      "multilingual": false,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
+    }
+  },
+  {
+    "filename": "Example Film 2021 BluRay 1080p.H264 Ita Eng AC3 5.1 Sub Ita Eng.mkv",
+    "expected": {
+      "type": "movie",
+      "title": "Example Film",
+      "episode": 0,
+      "season": 0,
+      "year": 2021,
+      "screen_size": "1080p",
+      "release_group": "",
+      "audio_codec": "Dolby Digital",
+      "video_codec": "H.264",
+      "languages": [
+        "it",
+        "en"
+      ],
+      "subtitle_languages": [
+        "it",
+        "en"
+      ],
+      "multilingual": true,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
     }
   }
 ]

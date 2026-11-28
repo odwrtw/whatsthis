@@ -81,13 +81,14 @@ func TestMetadataAliasesFullInfo(t *testing.T) {
 		metadata string
 		audio    string
 		lang     language.Tag
+		subtitle bool
 	}{
-		{"Persian.m720p.WEB-DL.x264.DDP5", "Dolby Digital Plus", language.Persian},
-		{"Persian.720pBrRip.x264.DD+", "Dolby Digital Plus", language.Persian},
-		{"ESubs.m720p.x264.QAACx2", "AAC", language.English},
-		{"E-Subs.m720p.x264.QAACx2", "AAC", language.English},
-		{"ESubs.720pBrRip.x264.DDP", "Dolby Digital Plus", language.English},
-		{"720pBrRip.x264.DD+5.ESubs", "Dolby Digital Plus", language.English},
+		{"Persian.m720p.WEB-DL.x264.DDP5", "Dolby Digital Plus", language.Persian, false},
+		{"Persian.720pBrRip.x264.DD+", "Dolby Digital Plus", language.Persian, false},
+		{"ESubs.m720p.x264.QAACx2", "AAC", language.English, true},
+		{"E-Subs.m720p.x264.QAACx2", "AAC", language.English, true},
+		{"ESubs.720pBrRip.x264.DDP", "Dolby Digital Plus", language.English, true},
+		{"720pBrRip.x264.DD+5.ESubs", "Dolby Digital Plus", language.English, true},
 	} {
 		for _, media := range []struct {
 			prefix string
@@ -101,7 +102,12 @@ func TestMetadataAliasesFullInfo(t *testing.T) {
 			input := media.prefix + alias.metadata + "-GROUP"
 			want := media.want
 			want.ScreenSize, want.VideoCodec, want.AudioCodec = "720p", "H.264", alias.audio
-			want.ReleaseGroup, want.Languages = "GROUP", []language.Tag{alias.lang}
+			want.ReleaseGroup = "GROUP"
+			if alias.subtitle {
+				want.SubtitleLanguages = []language.Tag{alias.lang}
+			} else {
+				want.Languages = []language.Tag{alias.lang}
+			}
 			parsers := map[string]func(string) Info{"File": File}
 			if want.Type == Movie || want.Type == Episode {
 				input += ".mkv"
@@ -135,7 +141,7 @@ func TestMetadataAliasAttachedEpisode(t *testing.T) {
 
 func TestYearlessSubtitleAlias(t *testing.T) {
 	for _, alias := range []string{"E-Subs", "ESubs"} {
-		assertVideoInfo(t, "Example."+alias+".720p.x264-GROUP.mkv", Info{Type: Movie, Title: "Example", ScreenSize: "720p", VideoCodec: "H.264", ReleaseGroup: "GROUP", Languages: []language.Tag{language.English}, Container: "mkv", MimeType: "video/x-matroska"})
+		assertVideoInfo(t, "Example."+alias+".720p.x264-GROUP.mkv", Info{Type: Movie, Title: "Example", ScreenSize: "720p", VideoCodec: "H.264", ReleaseGroup: "GROUP", SubtitleLanguages: []language.Tag{language.English}, Container: "mkv", MimeType: "video/x-matroska"})
 	}
 }
 
@@ -179,14 +185,14 @@ func TestMetadataAliasNegativeInfo(t *testing.T) {
 
 func TestMetadataAliasLanguageBoundaries(t *testing.T) {
 	for _, metadata := range []string{"Persian", "Persianate.ESubscription.LAT.VOF.es", "The.Persian.Story"} {
-		languages, multilingual := extractLanguages(metadata)
-		if languages != nil || multilingual {
-			t.Errorf("%q: got %v, %t; want no language metadata", metadata, languages, multilingual)
+		languages, subtitles, multilingual := extractLanguages(metadata)
+		if languages != nil || subtitles != nil || multilingual {
+			t.Errorf("%q: got %v, %v, %t; want no language metadata", metadata, languages, subtitles, multilingual)
 		}
 	}
 	for _, metadata := range []string{"PERSIAN", "Persian.720p", "Persian.QAACx2"} {
-		languages, multilingual := extractLanguages(metadata)
-		if !reflect.DeepEqual(languages, []language.Tag{language.Persian}) || multilingual {
+		languages, subtitles, multilingual := extractLanguages(metadata)
+		if !reflect.DeepEqual(languages, []language.Tag{language.Persian}) || subtitles != nil || multilingual {
 			t.Errorf("%q: got %v, %t; want Persian only", metadata, languages, multilingual)
 		}
 	}
@@ -210,9 +216,10 @@ func TestEnglishSubtitleAliasNormalization(t *testing.T) {
 			}
 		})
 	}
-	languages, multilingual := extractLanguages(normalizeSubtitleAliases("GER.E-Subs.ENG.JPN"))
+	languages, subtitles, multilingual := extractLanguages(normalizeSubtitleAliases("GER.E-Subs.ENG.JPN"))
 	want := []language.Tag{language.German, language.English, language.Japanese}
-	if !reflect.DeepEqual(languages, want) || !multilingual {
-		t.Fatalf("got %v, %t; want %v, true", languages, multilingual, want)
+	wantSubtitles := []language.Tag{language.English}
+	if !reflect.DeepEqual(languages, want) || !reflect.DeepEqual(subtitles, wantSubtitles) || !multilingual {
+		t.Fatalf("got %v, %v, %t; want %v, %v, true", languages, subtitles, multilingual, want, wantSubtitles)
 	}
 }
