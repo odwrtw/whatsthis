@@ -33769,5 +33769,21 @@
       "container": "mkv",
       "mimetype": "video/x-matroska"
     }
+  },
+  {
+    "filename": "Example.Film.1995.1080p.BrRip.x264.YIFY+HI.mp4",
+    "expected": {
+      "type": "movie",
+      "title": "Example Film",
+      "episode": 0,
+      "season": 0,
+      "year": 1995,
+      "screen_size": "1080p",
+      "release_group": "YIFY+HI",
+      "audio_codec": "",
+      "video_codec": "H.264",
+      "container": "mp4",
+      "mimetype": "video/mp4"
+    }
   }
 ]

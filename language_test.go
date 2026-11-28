@@ -184,7 +184,7 @@ func TestEpisodeTitlesAreNotLanguages(t *testing.T) {
 }
 
 func TestLanguageTokenBoundaries(t *testing.T) {
-	languages, subtitles, multilingual := extractLanguages("Englishman.Multiverse.MultipleChoice.Duality.ADL.Frenchman")
+	languages, subtitles, multilingual := extractLanguages("Englishman.Multiverse.MultipleChoice.Duality.ADL.Frenchman.YIFY+HI")
 	if languages != nil || subtitles != nil || multilingual {
 		t.Fatalf("matched part of a word: %v, %v, %t", languages, subtitles, multilingual)
 	}
