@@ -46,12 +46,17 @@ type Info struct {
 	ReleaseGroup string `json:"release_group"`
 	AudioCodec   string `json:"audio_codec"`
 	VideoCodec   string `json:"video_codec"`
-	// Languages contains explicit audio or subtitle language tags, in encounter
-	// order without duplicates. Tags serialize as BCP 47 strings (e.g., "fr",
-	// "zh-Hans"). It does not identify audio-track languages.
+	// Languages contains explicit language tags that are not subtitle markers
+	// (FRENCH, TRUEFRENCH, VFF, ENG), in encounter order without duplicates.
+	// Tags serialize as BCP 47 strings (e.g., "fr", "zh-Hans"). It does not
+	// verify which audio tracks are present.
 	Languages []language.Tag `json:"languages"`
-	// Multilingual reports multiple distinct language tags or a generic multi/dual
-	// marker, including subtitle markers. It does not imply multiple audio tracks.
+	// SubtitleLanguages contains language tags marked as subtitles (VOSTFR,
+	// SweSub, ESubs, Eng.Sub), in encounter order without duplicates.
+	SubtitleLanguages []language.Tag `json:"subtitle_languages,omitempty"`
+	// Multilingual reports multiple distinct language tags across Languages and
+	// SubtitleLanguages, or a generic multi/dual marker, including subtitle
+	// markers. It does not imply multiple audio tracks.
 	Multilingual bool   `json:"multilingual"`
 	Container    string `json:"container"`
 	MimeType     string `json:"mimetype"`

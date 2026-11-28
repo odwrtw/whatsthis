@@ -68,7 +68,7 @@ func parse(input string) Info {
 		// Handle " - Episode Title" and pure episode title patterns.
 		metaRegion = leadingTechnicalTags(name) + " " + stripEpisodeTitle(metaRegion)
 		g.ReleaseGroup, metaRegion = primaryReleaseGroup(name, metaRegion)
-		g.Languages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
+		g.Languages, g.SubtitleLanguages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
 
 		// If no year was found in the title region, allow year immediately after SxxExx.
 		if g.Year == 0 {
@@ -83,7 +83,7 @@ func parse(input string) Info {
 		metaRegion = leadingTechnicalTags(name) + " " + metaRegion
 		g.Year, metaRegion = extractYear(metaRegion)
 		g.ReleaseGroup, metaRegion = primaryReleaseGroup(name, metaRegion)
-		g.Languages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
+		g.Languages, g.SubtitleLanguages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
 		g.ScreenSize = extractScreenSize(metaRegion)
 		g.VideoCodec = extractVideoCodec(metaRegion)
 		g.AudioCodec = extractAudioCodec(metaRegion)
@@ -148,7 +148,7 @@ func parseSeasonName(name string) (Info, bool) {
 	}
 	metaRegion = leadingTechnicalTags(name) + " " + metaRegion
 	g.ReleaseGroup, metaRegion = primaryReleaseGroup(name, metaRegion)
-	g.Languages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
+	g.Languages, g.SubtitleLanguages, g.Multilingual = extractLanguages(leadingBracketTags(name) + " " + metaRegion)
 	g.ScreenSize = extractScreenSize(metaRegion)
 	g.VideoCodec = extractVideoCodec(metaRegion)
 	g.AudioCodec = extractAudioCodec(metaRegion)
@@ -556,8 +556,9 @@ func leadingBracketTags(name string) string {
 		}
 		content := name[1:end]
 		if !isWebsiteLike(content) {
-			// Explicit bracket tags establish context even without technical tags.
-			tags = append(tags, strings.ToUpper(content))
+			// Explicit bracket tags establish context even without technical
+			// tags. Brackets keep each tag a separate language group.
+			tags = append(tags, "["+strings.ToUpper(content)+"]")
 		}
 		name = strings.TrimLeft(name[end+1:], " ._-")
 	}

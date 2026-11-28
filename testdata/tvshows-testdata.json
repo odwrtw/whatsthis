@@ -2860,7 +2860,7 @@
       "release_group": "GWC",
       "audio_codec": "AAC",
       "video_codec": "H.265",
-      "languages": [
+      "subtitle_languages": [
         "en"
       ],
       "container": "mkv",
@@ -8479,7 +8479,7 @@
       "release_group": "",
       "audio_codec": "",
       "video_codec": "H.264",
-      "languages": [
+      "subtitle_languages": [
         "en"
       ],
       "container": "mkv",
@@ -26242,7 +26242,7 @@
       "release_group": "",
       "audio_codec": "",
       "video_codec": "",
-      "languages": [
+      "subtitle_languages": [
         "sv"
       ],
       "multilingual": false,
@@ -26665,7 +26665,7 @@
       "release_group": "Example-Raws",
       "audio_codec": "AAC",
       "video_codec": "H.264",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -26847,7 +26847,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "Xvid",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -26867,7 +26867,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "Xvid",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -26942,7 +26942,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "",
-      "languages": [
+      "subtitle_languages": [
         "en"
       ],
       "multilingual": false,
@@ -26999,7 +26999,7 @@
       "release_group": "GROUP",
       "audio_codec": "",
       "video_codec": "H.264",
-      "languages": [
+      "subtitle_languages": [
         "sv"
       ],
       "multilingual": false,
@@ -27238,7 +27238,7 @@
       "release_group": "",
       "audio_codec": "",
       "video_codec": "",
-      "languages": [
+      "subtitle_languages": [
         "en"
       ],
       "multilingual": false,
@@ -27493,7 +27493,7 @@
       "release_group": "Example-Fansub",
       "audio_codec": "",
       "video_codec": "",
-      "languages": [
+      "subtitle_languages": [
         "fr"
       ],
       "multilingual": false,
@@ -27758,6 +27758,93 @@
       "screen_size": "1080p",
       "release_group": "GROUP",
       "video_codec": "H.264"
+    }
+  },
+  {
+    "filename": "Example.Show.5x03.Reckoner.ENG.-.sub.FR.HDTV.XviD-GROUP.avi",
+    "expected": {
+      "type": "episode",
+      "title": "Example Show",
+      "episode": 3,
+      "season": 5,
+      "year": 0,
+      "screen_size": "",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "Xvid",
+      "languages": [
+        "en"
+      ],
+      "subtitle_languages": [
+        "fr"
+      ],
+      "multilingual": true,
+      "container": "avi",
+      "mimetype": "video/x-msvideo"
+    }
+  },
+  {
+    "filename": "[GROUP] Example Show - 01 [JPN][Sub ITA][1080p].mkv",
+    "expected": {
+      "type": "episode",
+      "title": "Example Show",
+      "episode": 1,
+      "season": 0,
+      "year": 0,
+      "screen_size": "1080p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "",
+      "languages": [
+        "ja"
+      ],
+      "subtitle_languages": [
+        "it"
+      ],
+      "multilingual": true,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
+    }
+  },
+  {
+    "filename": "[GROUP] Example Show - 05 [720P][Sub_ITA][F5CCE87C].mkv",
+    "expected": {
+      "type": "episode",
+      "title": "Example Show",
+      "episode": 5,
+      "season": 0,
+      "year": 0,
+      "screen_size": "720p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "",
+      "languages": null,
+      "subtitle_languages": [
+        "it"
+      ],
+      "multilingual": false,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
+    }
+  },
+  {
+    "filename": "Example.Show.S04E07.VOQ.1080p.WEB.H265-GROUP.mkv",
+    "expected": {
+      "type": "episode",
+      "title": "Example Show",
+      "episode": 7,
+      "season": 4,
+      "year": 0,
+      "screen_size": "1080p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "H.265",
+      "languages": [
+        "fr"
+      ],
+      "multilingual": false,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
     }
   }
 ]
