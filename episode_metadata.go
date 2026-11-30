@@ -197,7 +197,8 @@ func episodeMetadataStart(meta string) int {
 				return start
 			}
 		}
-		if (lower == "multi" || lower == "dual" || lower == "dl") && token == strings.ToUpper(token) {
+		// MULTi is the usual scene spelling; plain Multi can be title text.
+		if (lower == "multi" || lower == "dual" || lower == "dl") && (token == strings.ToUpper(token) || token == "MULTi") {
 			return start
 		}
 		start = end

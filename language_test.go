@@ -171,7 +171,7 @@ func TestTitleAfterEpisodeMarkerLanguageWords(t *testing.T) {
 }
 
 func TestEpisodeTitlesAreNotLanguages(t *testing.T) {
-	for _, title := range []string{"It.Was.The.Change", "The.Greek.Life", "Cinco.de.Mayo", "Multiple.Choices"} {
+	for _, title := range []string{"It.Was.The.Change", "The.Greek.Life", "Cinco.de.Mayo", "Multiple.Choices", "Multi.Story"} {
 		input := "Example.S02E03." + title + ".1080p.x264-GROUP.mkv"
 		t.Run(input, func(t *testing.T) {
 			want := Info{Type: Episode, Title: "Example", Season: 2, Episode: 3,

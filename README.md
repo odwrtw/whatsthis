@@ -59,7 +59,7 @@ Supported forms include `S01E02E03`, `S01E02-E03`, `S01E02-03`, `S01E02-03-04`, 
 
 ### Languages
 
-`Languages` is a slice of [`language.Tag`](https://pkg.go.dev/golang.org/x/text/language#Tag) from `golang.org/x/text/language`. It combines explicit audio and subtitle language tags (for example, `FRENCH`, `ENG`, uppercase `FR`, `VOSTFR`, and `SweSub`) in encounter order without duplicates. `CHS` and `CHT` preserve Chinese script information as `zh-Hans` and `zh-Hant`.
+`Languages` is a slice of [`language.Tag`](https://pkg.go.dev/golang.org/x/text/language#Tag) from `golang.org/x/text/language`. It lists explicit language tags that are not subtitle markers (for example, `FRENCH`, `TRUEFRENCH`, `VFF`, `ENG`, and uppercase `FR`). `SubtitleLanguages` lists tags marked as subtitles (for example, `VOSTFR`, `SweSub`, `ESubs`, and `Eng Sub`) and is omitted from JSON when empty. Both keep encounter order without duplicates. `CHS` and `CHT` preserve Chinese script information as `zh-Hans` and `zh-Hant`.
 
 ```go
 info := whatsthis.Video("Example.2024.FRE.ENG.CHS.1080p.x264-GROUP.mkv")
@@ -69,7 +69,7 @@ fmt.Println(info.Languages[0].String()) // fr
 
 Compare tags with the predefined values such as `language.French`. For human-readable names, use [`language/display`](https://pkg.go.dev/golang.org/x/text/language/display) in the consuming application; English names are presentation, not identifiers.
 
-**API change:** `Languages` is now `[]language.Tag`, not `[]string`. JSON and the WASM API serialize the tags as BCP 47 strings (for example, `"languages":["fr","en","zh-Hans"]`), not English names. Missing languages remain nil / JSON `null`.
+**API change:** `Languages` is now `[]language.Tag`, not `[]string`. JSON and the WASM API serialize the tags as BCP 47 strings (for example, `"languages":["fr","en","zh-Hans"]`), not English names. Missing languages remain nil / JSON `null`. Subtitle markers such as `VOSTFR` are no longer reported in `Languages`; they moved to `SubtitleLanguages`.
 
 `Multilingual` indicates multiple distinct tags (including script variants) or a generic `MULTi`, `Multiple Subtitle`, `DUAL`, or `DL` marker; `WEB-DL` alone does not set it. These fields do **not** establish which audio tracks are present, and unspecified languages are not inferred. Release-name recognition remains limited to the supported vocabulary and contextual rules, rather than interpreting every valid ISO code as language metadata.
 
