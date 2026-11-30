@@ -27846,5 +27846,22 @@
       "container": "mkv",
       "mimetype": "video/x-matroska"
     }
+  },
+  {
+    "filename": "Example.Show.S03E10.FiNAL.MULTi.1080p.WEB.H264-GROUP.mkv",
+    "expected": {
+      "type": "episode",
+      "title": "Example Show",
+      "episode": 10,
+      "season": 3,
+      "year": 0,
+      "screen_size": "1080p",
+      "release_group": "GROUP",
+      "audio_codec": "",
+      "video_codec": "H.264",
+      "multilingual": true,
+      "container": "mkv",
+      "mimetype": "video/x-matroska"
+    }
   }
 ]
